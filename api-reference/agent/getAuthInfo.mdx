@@ -1,4 +1,12 @@
 ---
-title: '查询认证帐户信息'
+title: '查询单个账户认证信息'
 openapi: 'POST /account/getAuthInfo'
 ---
+
+传入**目标账户的 appKey**，返回该账户当前使用渠道的代理认证账号和密码。新建子账户使用优选池。
+
+查询子账户时，应传入创建接口返回的子账户 `appKey`；传入代理商自己的 `appKey`，只会查到代理商本人。
+
+成功响应的 `data` 是**数组**，通过 `data[0].proxyUser` 和 `data[0].proxyPass` 获取认证凭据。此接口无需传入 `params`。
+
+代理商需要查询所有直属子账户时，请使用[批量查询子账户认证信息](/api-reference/agent/getSubAccountKeys)。

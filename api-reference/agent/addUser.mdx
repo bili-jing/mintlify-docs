@@ -1,4 +1,14 @@
 ---
-title: '创建用户'
+title: '创建子账户'
 openapi: 'POST /account/addUser'
 ---
+
+使用**代理商的 appKey** 创建直属子账户。当前仅创建优选池账号。
+
+成功响应的 `data` 同时返回子账户的 `appKey`、代理认证账号 `proxyUser` 和代理认证密码 `proxyPass`，请保存这些字段。
+
+`params.username` 和 `params.password` 是子账户的平台登录凭据；代理认证凭据由系统另外生成。
+
+`key`、`chenProxyUser`、`chenProxyPass` 为兼容历史调用保留，固定为空字符串。响应顶层的 `_deprecation` 说明标准池已下架。
+
+创建后可使用子账户的 `appKey` [再次查询认证信息](/api-reference/agent/getAuthInfo)，也可以使用代理商的 `appKey` [批量查询本人及直属子账户的认证信息](/api-reference/agent/getSubAccountKeys)。

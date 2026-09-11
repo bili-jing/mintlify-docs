@@ -168,35 +168,57 @@
     },
     "/account/addUser": {
       "post": {
-        "description": "代理商添加用户",
+        "description": "代理商创建直属子账户，仅创建优选池账号。成功时返回子账户 appKey 和代理认证账号、密码。",
         "requestBody": {
-          "description": "Plant to add to the store",
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/AgentAddUser"
               }
             }
-          },
-          "required": true
+          }
         },
         "responses": {
           "200": {
-            "description": "plant response",
+            "description": "检查 code 判断业务结果：0 为成功，非 0 为失败",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Plant"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "unexpected error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/AgentAddUserResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/AccountApiError"
+                    }
+                  ]
+                },
+                "examples": {
+                  "success": {
+                    "summary": "成功响应",
+                    "value": {
+                      "code": 0,
+                      "msg": "注册成功",
+                      "data": {
+                        "appKey": "SUB_ACCOUNT_APP_KEY",
+                        "proxyUser": "Jexample",
+                        "proxyPass": "Pexample",
+                        "key": "",
+                        "chenProxyUser": "",
+                        "chenProxyPass": ""
+                      },
+                      "_deprecation": "标准池已下架，新用户仅创建优选池账号，未创建 CHEN 标准池账号"
+                    }
+                  },
+                  "invalidAppKey": {
+                    "summary": "appKey 无效",
+                    "value": {
+                      "code": 400,
+                      "msg": "appKey 无效",
+                      "data": null
+                    }
+                  }
                 }
               }
             }
@@ -282,35 +304,54 @@
     },
     "/account/getAuthInfo": {
       "post": {
-        "description": "代理商查询认证帐户信息",
+        "description": "使用目标账户的 appKey 查询其当前渠道的认证信息。传代理商 appKey 只返回代理商本人，查询子账户须传子账户 appKey。data 为数组。",
         "requestBody": {
-          "description": "查询认证帐户信息",
+          "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CommonRequestBody"
+                "$ref": "#/components/schemas/AuthInfoRequest"
               }
             }
-          },
-          "required": true
+          }
         },
         "responses": {
           "200": {
-            "description": "认证帐户信息响应",
+            "description": "检查 code 判断业务结果：0 为成功，非 0 为失败",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AuthInfoResponse"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "unexpected error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/AuthInfoResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/AccountApiError"
+                    }
+                  ]
+                },
+                "examples": {
+                  "success": {
+                    "summary": "成功响应",
+                    "value": {
+                      "code": 0,
+                      "msg": "Success",
+                      "data": [
+                        {
+                          "proxyUser": "Jexample",
+                          "proxyPass": "Pexample"
+                        }
+                      ]
+                    }
+                  },
+                  "invalidAppKey": {
+                    "summary": "appKey 无效",
+                    "value": {
+                      "code": 400,
+                      "msg": "appKey 无效",
+                      "data": null
+                    }
+                  }
                 }
               }
             }
@@ -356,7 +397,7 @@
         }
       }
     },
-    "/ip/getIpAddress":{
+    "/ip/getIpAddress": {
       "post": {
         "description": "代理商获取代理IP服务器地址",
         "requestBody": {
@@ -394,7 +435,7 @@
         }
       }
     },
-    "/ip/getCountryList":{
+    "/ip/getCountryList": {
       "post": {
         "description": "代理商获取国家列表",
         "requestBody": {
@@ -432,7 +473,7 @@
         }
       }
     },
-    "/ip/getRegionList":{
+    "/ip/getRegionList": {
       "post": {
         "description": "代理商获取国家列表",
         "requestBody": {
@@ -469,6 +510,73 @@
           }
         }
       }
+    },
+    "/account/getSubAccountKeys": {
+      "post": {
+        "description": "仅限代理商：查询本人及所有直属子账户的优选池认证账号、密码。没有优选池账号的用户不返回；key 固定为空字符串。",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubAccountKeysRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "检查 code 判断业务结果：0 为成功，非 0 为失败",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/SubAccountKeysResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/AccountApiError"
+                    }
+                  ]
+                },
+                "examples": {
+                  "success": {
+                    "summary": "成功响应",
+                    "value": {
+                      "code": 0,
+                      "msg": "Success",
+                      "data": {
+                        "users": [
+                          {
+                            "account": "Jagent01",
+                            "password": "Pagent01",
+                            "name": "agent@example.com",
+                            "key": ""
+                          },
+                          {
+                            "account": "Jchild01",
+                            "password": "Pchild01",
+                            "name": "child@example.com",
+                            "key": ""
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "invalidAppKey": {
+                    "summary": "appKey 无效",
+                    "value": {
+                      "code": 400,
+                      "msg": "appKey 无效",
+                      "data": null
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -481,7 +589,9 @@
             "description": "AppKey密钥"
           }
         },
-        "required": ["appKey"]
+        "required": [
+          "appKey"
+        ]
       },
       "Plant": {
         "type": "object",
@@ -492,18 +602,23 @@
             "type": "integer",
             "format": "int32",
             "example": 0,
-            "enum": [0, -1]
+            "enum": [
+              0,
+              -1
+            ]
           },
           "msg": {
             "description": "响应消息",
             "type": "string"
           },
-          "data":{
+          "data": {
             "description": "响应数据",
             "type": "object"
           }
         },
-        "required": ["name"]
+        "required": [
+          "name"
+        ]
       },
       "Traffic": {
         "type": "object",
@@ -515,13 +630,16 @@
             "type": "integer",
             "format": "int32",
             "example": 0,
-            "enum": [0, -1]
+            "enum": [
+              0,
+              -1
+            ]
           },
           "msg": {
             "description": "响应消息",
             "type": "string"
           },
-          "data":{
+          "data": {
             "description": "用户流量数据",
             "type": "object",
             "properties": {
@@ -540,21 +658,25 @@
             }
           }
         },
-        "required": ["code", "msg", "data"]
+        "required": [
+          "code",
+          "msg",
+          "data"
+        ]
       },
       "AddWhitelist": {
         "type": "object",
         "properties": {
           "appKey": {
             "type": "string",
-            "description":"AppKey密钥"
+            "description": "AppKey密钥"
           },
           "params": {
             "type": "object",
             "properties": {
               "ipAddress": {
                 "type": "string",
-                "description" : "IP地址"
+                "description": "IP地址"
               },
               "remarks": {
                 "type": "string",
@@ -564,23 +686,30 @@
                 "type": "integer",
                 "format": "int32",
                 "description": "池子类型：1=优选池（目前只支持1）",
-                "enum": [1],
+                "enum": [
+                  1
+                ],
                 "default": 1,
                 "example": 1
               }
             },
-            "required": ["ipAddress"],
+            "required": [
+              "ipAddress"
+            ],
             "description": "动态参数集合"
           }
         },
-        "required": ["appKey", "params"]
+        "required": [
+          "appKey",
+          "params"
+        ]
       },
       "GetWhitelist": {
         "type": "object",
         "properties": {
           "appKey": {
             "type": "string",
-            "description":"AppKey密钥"
+            "description": "AppKey密钥"
           },
           "params": {
             "type": "object",
@@ -589,7 +718,9 @@
                 "type": "integer",
                 "format": "int32",
                 "description": "池子类型：1=优选池（目前只支持1）",
-                "enum": [1],
+                "enum": [
+                  1
+                ],
                 "default": 1,
                 "example": 1
               }
@@ -597,75 +728,90 @@
             "description": "动态参数集合"
           }
         },
-        "required": ["appKey"]
+        "required": [
+          "appKey"
+        ]
       },
       "RemoveWhitelist": {
         "type": "object",
         "properties": {
           "appKey": {
             "type": "string",
-            "description":"AppKey密钥"
+            "description": "AppKey密钥"
           },
           "params": {
             "type": "object",
             "properties": {
               "ipAddress": {
                 "type": "string",
-                "description" : "IP地址"
+                "description": "IP地址"
               },
               "provider": {
                 "type": "integer",
                 "format": "int32",
                 "description": "池子类型：1=优选池（目前只支持1）",
-                "enum": [1],
+                "enum": [
+                  1
+                ],
                 "default": 1,
                 "example": 1
               }
             },
-            "required": ["ipAddress"],
+            "required": [
+              "ipAddress"
+            ],
             "description": "动态参数集合"
           }
         },
-        "required": ["appKey", "params"]
+        "required": [
+          "appKey",
+          "params"
+        ]
       },
       "AgentAddUser": {
         "type": "object",
         "properties": {
           "appKey": {
             "type": "string",
-            "description":"AppKey密钥"
+            "description": "代理商的 appKey"
           },
           "params": {
             "type": "object",
             "properties": {
               "username": {
                 "type": "string",
-                "description" : "用户名"
+                "description": "子账户的平台登录用户名"
               },
               "password": {
                 "type": "string",
-                "description": "密码"
+                "description": "子账户的平台登录密码，与系统生成的代理认证密码不同"
               }
             },
-            "required": ["username", "password"],
+            "required": [
+              "username",
+              "password"
+            ],
             "description": "动态参数集合"
           }
         },
-        "required": ["appKey", "params"]
+        "required": [
+          "appKey",
+          "params"
+        ]
       },
       "ShareTraffic": {
         "type": "object",
         "properties": {
           "appKey": {
             "type": "string",
-            "description":"AppKey密钥"
+            "description": "AppKey密钥"
           },
           "params": {
             "type": "object",
             "properties": {
               "username": {
                 "type": "string",
-                "description" : "用户名"
+                "description": "用户名"
               },
               "traffic": {
                 "type": "integer",
@@ -673,11 +819,17 @@
                 "description": "流量"
               }
             },
-            "required": ["username", "traffic"],
+            "required": [
+              "username",
+              "traffic"
+            ],
             "description": "动态参数集合"
           }
         },
-        "required": ["appKey", "params"]
+        "required": [
+          "appKey",
+          "params"
+        ]
       },
       "ShareTrafficResponse": {
         "type": "object",
@@ -689,7 +841,10 @@
             "type": "integer",
             "format": "int32",
             "example": 0,
-            "enum": [0, -1]
+            "enum": [
+              0,
+              -1
+            ]
           },
           "msg": {
             "description": "响应消息",
@@ -707,28 +862,37 @@
             }
           }
         },
-        "required": ["code", "msg", "data"]
+        "required": [
+          "code",
+          "msg",
+          "data"
+        ]
       },
       "QueryTraffic": {
         "type": "object",
         "properties": {
           "appKey": {
             "type": "string",
-            "description":"AppKey密钥"
+            "description": "AppKey密钥"
           },
           "params": {
             "type": "object",
             "properties": {
               "username": {
                 "type": "string",
-                "description" : "用户名"
+                "description": "用户名"
               }
             },
-            "required": ["username"],
+            "required": [
+              "username"
+            ],
             "description": "动态参数集合"
           }
         },
-        "required": ["appKey", "params"]
+        "required": [
+          "appKey",
+          "params"
+        ]
       },
       "IpAddress": {
         "type": "object",
@@ -739,13 +903,16 @@
             "type": "integer",
             "format": "int32",
             "example": 0,
-            "enum": [0, -1]
+            "enum": [
+              0,
+              -1
+            ]
           },
           "msg": {
             "description": "响应消息",
             "type": "string"
           },
-          "data":{
+          "data": {
             "description": "响应数据",
             "type": "object",
             "properties": {
@@ -756,15 +923,17 @@
             }
           }
         },
-        "required": ["name"]
+        "required": [
+          "name"
+        ]
       },
-      "GetIpAddressParams":{
+      "GetIpAddressParams": {
         "type": "object",
         "description": "获取代理IP服务器地址请求参数",
         "properties": {
           "appKey": {
             "type": "string",
-            "description":"AppKey密钥"
+            "description": "AppKey密钥"
           },
           "params": {
             "type": "object",
@@ -775,23 +944,29 @@
                 "description": "池子类型：1=优选池（默认）。注：2=标准池已下架，服务端会静默重定向到 1，响应里会附带 _deprecation 警告",
                 "minimum": 1,
                 "maximum": 1,
-                "enum": [1],
+                "enum": [
+                  1
+                ],
                 "default": 1,
                 "example": 1
               },
               "protocol": {
                 "type": "string",
                 "description": "协议类型：优选池仅支持 socks5",
-                "enum": ["socks5"],
+                "enum": [
+                  "socks5"
+                ],
                 "example": "socks5"
               }
             },
             "description": "动态参数集合"
           }
         },
-        "required": ["appKey"]
+        "required": [
+          "appKey"
+        ]
       },
-      "GetIpAddressResponse":{
+      "GetIpAddressResponse": {
         "type": "object",
         "description": "代理IP服务器地址响应",
         "properties": {
@@ -801,13 +976,16 @@
             "type": "integer",
             "format": "int32",
             "example": 0,
-            "enum": [0, -1]
+            "enum": [
+              0,
+              -1
+            ]
           },
           "msg": {
             "description": "响应消息",
             "type": "string"
           },
-          "data":{
+          "data": {
             "description": "代理服务器信息",
             "type": "object",
             "properties": {
@@ -817,7 +995,11 @@
                 "items": {
                   "type": "string"
                 },
-                "example": ["t1.cakeip.app", "t2.cakeip.app", "t3.cakeip.app"]
+                "example": [
+                  "t1.cakeip.app",
+                  "t2.cakeip.app",
+                  "t3.cakeip.app"
+                ]
               },
               "port": {
                 "type": "integer",
@@ -828,15 +1010,19 @@
               "protocol": {
                 "type": "string",
                 "description": "协议类型（优选池仅 socks5）",
-                "enum": ["socks5"],
+                "enum": [
+                  "socks5"
+                ],
                 "example": "socks5"
               }
             }
           }
         },
-        "required": ["name"]
+        "required": [
+          "name"
+        ]
       },
-      "GetCountryListResponse":{
+      "GetCountryListResponse": {
         "type": "object",
         "properties": {
           "code": {
@@ -845,18 +1031,21 @@
             "type": "integer",
             "format": "int32",
             "example": 0,
-            "enum": [0, -1]
+            "enum": [
+              0,
+              -1
+            ]
           },
           "msg": {
             "description": "响应消息",
             "type": "string"
           },
-          "data":{
+          "data": {
             "description": "响应数据",
             "type": "array",
             "items": {
               "type": "object",
-              "properties":{
+              "properties": {
                 "name": {
                   "type": "string",
                   "description": "名称"
@@ -869,63 +1058,81 @@
             }
           }
         },
-        "required": ["name"]
+        "required": [
+          "name"
+        ]
       },
-      "GetRegionListParams":{
+      "GetRegionListParams": {
         "type": "object",
         "properties": {
           "appKey": {
             "type": "string",
-            "description":"AppKey密钥"
+            "description": "AppKey密钥"
           },
           "params": {
             "type": "object",
             "properties": {
               "countryId": {
                 "type": "string",
-                "description" : "国家代码"
+                "description": "国家代码"
               }
             },
             "description": "动态参数集合"
           }
         },
-        "required": ["appKey", "params"]
+        "required": [
+          "appKey",
+          "params"
+        ]
       },
       "AuthInfoResponse": {
         "type": "object",
         "properties": {
           "code": {
-            "default": 0,
-            "description": "状态码，0为操作成功",
             "type": "integer",
-            "format": "int32",
-            "example": 0,
-            "enum": [0, -1]
+            "enum": [
+              0
+            ],
+            "example": 0
           },
           "msg": {
-            "description": "响应消息",
             "type": "string",
+            "description": "响应消息",
             "example": "Success"
           },
           "data": {
-            "description": "认证帐户信息",
-            "type": "object",
-            "properties": {
-              "proxyUser": {
-                "type": "string",
-                "description": "代理用户名",
-                "example": "username"
+            "type": "array",
+            "description": "目标账户当前使用渠道的认证信息；新建子账户为优选池",
+            "items": {
+              "type": "object",
+              "properties": {
+                "proxyUser": {
+                  "type": "string",
+                  "description": "代理认证账号",
+                  "example": "Jexample"
+                },
+                "proxyPass": {
+                  "type": "string",
+                  "description": "代理认证密码",
+                  "example": "Pexample"
+                }
               },
-              "proxyPass": {
-                "type": "string",
-                "description": "代理密码",
-                "example": "password"
-              }
-            },
-            "required": ["proxyUser", "proxyPass"]
+              "required": [
+                "proxyUser",
+                "proxyPass"
+              ]
+            }
+          },
+          "logId": {
+            "type": "string",
+            "description": "请求标识，用于问题排查"
           }
         },
-        "required": ["code", "msg", "data"]
+        "required": [
+          "code",
+          "msg",
+          "data"
+        ]
       },
       "QueryTrafficUsage": {
         "type": "object",
@@ -938,7 +1145,10 @@
           "type": {
             "type": "string",
             "description": "查询粒度：day=按天统计，5min=按5分钟统计",
-            "enum": ["day", "5min"],
+            "enum": [
+              "day",
+              "5min"
+            ],
             "example": "day"
           },
           "startDay": {
@@ -957,12 +1167,20 @@
             "type": "integer",
             "format": "int32",
             "description": "池子类型：1=优选池（默认）。2=标准池已下架，但保留以查询历史数据",
-            "enum": [1, 2],
+            "enum": [
+              1,
+              2
+            ],
             "default": 1,
             "example": 1
           }
         },
-        "required": ["appKey", "type", "startDay", "endDay"]
+        "required": [
+          "appKey",
+          "type",
+          "startDay",
+          "endDay"
+        ]
       },
       "TrafficUsageResponse": {
         "type": "object",
@@ -974,7 +1192,10 @@
             "type": "integer",
             "format": "int32",
             "example": 0,
-            "enum": [0, -1]
+            "enum": [
+              0,
+              -1
+            ]
           },
           "msg": {
             "description": "响应消息",
@@ -1001,8 +1222,14 @@
               }
             },
             "example": [
-              { "time": "2024-01-01", "traffic": 100.5 },
-              { "time": "2024-01-02", "traffic": 200.3 }
+              {
+                "time": "2024-01-01",
+                "traffic": 100.5
+              },
+              {
+                "time": "2024-01-02",
+                "traffic": 200.3
+              }
             ]
           },
           "total": {
@@ -1018,7 +1245,13 @@
             "example": 300.8
           }
         },
-        "required": ["code", "msg", "data", "total", "sum"]
+        "required": [
+          "code",
+          "msg",
+          "data",
+          "total",
+          "sum"
+        ]
       },
       "Error": {
         "type": "object",
@@ -1031,7 +1264,218 @@
             "type": "string"
           }
         },
-        "required": ["error", "message"]
+        "required": [
+          "error",
+          "message"
+        ]
+      },
+      "AgentAddUserResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "enum": [
+              0
+            ],
+            "example": 0
+          },
+          "msg": {
+            "type": "string",
+            "description": "响应消息",
+            "example": "Success"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "appKey": {
+                "type": "string",
+                "description": "新创建子账户的 appKey，可用于后续查询该子账户",
+                "example": "SUB_ACCOUNT_APP_KEY"
+              },
+              "proxyUser": {
+                "type": "string",
+                "description": "优选池代理认证账号",
+                "example": "Jexample"
+              },
+              "proxyPass": {
+                "type": "string",
+                "description": "优选池代理认证密码",
+                "example": "Pexample"
+              },
+              "key": {
+                "type": "string",
+                "description": "历史兼容字段，固定为空字符串",
+                "enum": [
+                  ""
+                ],
+                "example": ""
+              },
+              "chenProxyUser": {
+                "type": "string",
+                "description": "历史兼容字段，固定为空字符串",
+                "enum": [
+                  ""
+                ],
+                "example": ""
+              },
+              "chenProxyPass": {
+                "type": "string",
+                "description": "历史兼容字段，固定为空字符串",
+                "enum": [
+                  ""
+                ],
+                "example": ""
+              }
+            },
+            "required": [
+              "appKey",
+              "proxyUser",
+              "proxyPass",
+              "key",
+              "chenProxyUser",
+              "chenProxyPass"
+            ]
+          },
+          "logId": {
+            "type": "string",
+            "description": "请求标识，用于问题排查"
+          },
+          "_deprecation": {
+            "type": "string",
+            "description": "标准池下架说明",
+            "example": "标准池已下架，新用户仅创建优选池账号，未创建 CHEN 标准池账号"
+          }
+        },
+        "required": [
+          "code",
+          "msg",
+          "data"
+        ]
+      },
+      "AuthInfoRequest": {
+        "type": "object",
+        "properties": {
+          "appKey": {
+            "type": "string",
+            "description": "目标账户的 appKey；查询子账户请传子账户 appKey",
+            "example": "SUB_ACCOUNT_APP_KEY"
+          }
+        },
+        "required": [
+          "appKey"
+        ]
+      },
+      "SubAccountKeysRequest": {
+        "type": "object",
+        "properties": {
+          "appKey": {
+            "type": "string",
+            "description": "代理商的 appKey",
+            "example": "YOUR_AGENT_APP_KEY"
+          }
+        },
+        "required": [
+          "appKey"
+        ]
+      },
+      "SubAccountKeysResponse": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "enum": [
+              0
+            ],
+            "example": 0
+          },
+          "msg": {
+            "type": "string",
+            "description": "响应消息",
+            "example": "Success"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "users": {
+                "type": "array",
+                "description": "本人及直属子账户的优选池认证信息；无有效记录时为空数组",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "account": {
+                      "type": "string",
+                      "description": "优选池代理认证账号，对应 proxyUser",
+                      "example": "Jexample"
+                    },
+                    "password": {
+                      "type": "string",
+                      "description": "优选池代理认证密码，对应 proxyPass",
+                      "example": "Pexample"
+                    },
+                    "name": {
+                      "type": "string",
+                      "description": "平台用户名",
+                      "example": "child@example.com"
+                    },
+                    "key": {
+                      "type": "string",
+                      "description": "历史兼容字段，固定为空字符串",
+                      "enum": [
+                        ""
+                      ],
+                      "example": ""
+                    }
+                  },
+                  "required": [
+                    "account",
+                    "password",
+                    "name",
+                    "key"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "users"
+            ]
+          },
+          "logId": {
+            "type": "string",
+            "description": "请求标识，用于问题排查"
+          }
+        },
+        "required": [
+          "code",
+          "msg",
+          "data"
+        ]
+      },
+      "AccountApiError": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer",
+            "enum": [
+              400,
+              -1
+            ],
+            "description": "业务错误码"
+          },
+          "msg": {
+            "type": "string",
+            "description": "错误原因"
+          },
+          "data": {
+            "type": "object",
+            "nullable": true,
+            "example": null
+          }
+        },
+        "required": [
+          "code",
+          "msg",
+          "data"
+        ]
       }
     }
   }

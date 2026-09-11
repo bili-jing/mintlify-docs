@@ -68,7 +68,8 @@
         "api-reference/agent/shareTraffic",
         "api-reference/agent/queryTraffic",
         "api-reference/agent/queryTrafficUsage",
-        "api-reference/agent/getAuthInfo"
+        "api-reference/agent/getAuthInfo",
+        "api-reference/agent/getSubAccountKeys"
       ]
     },
     {
